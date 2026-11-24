@@ -1,3 +1,29 @@
+# OneSampleMR v0.2.0
+
+* New functions `ivxtile()` and `ivmw()` explore whether the causal effect varies with the level of the exposure, as described by Burgess et al. (2014), by fitting an IV estimator (`ivreg::ivreg()`, `msmm()`, `lsmm()`, `tsps()`, or `tsri()`) within quantile groups of the first stage residuals or within moving windows of observations ordered by the first stage residuals. They have `print()` and `plot()` methods (the `plot()` methods have `ylim` and `legend` arguments) and are the equivalents of the `ivxtile` and `ivmw` commands in the Stata package ivonesamplemr.
+
+* The help page titles now consistently use title case.
+
+* The examples in `?fsw` now only use the suggested packages AER, estimatr, and fixest if they are installed.
+
+* Fixed the covariate adjustment example in `?msmm`, in which the covariate was generated from the same random numbers as one of the instruments, so that the fit did not converge.
+
+* Fixed the p-values of `fsw()`, which used the number of endogenous variables, K, as the numerator degrees of freedom instead of L - K + 1, where L is the number of excluded instruments. The reported conditional F-statistics and degrees of freedom were correct, and the p-values were only affected when L - K + 1 differed from K.
+
+* New `coef()`, `vcov()`, `confint()`, `nobs()`, and `formula()` methods for the objects returned by `msmm()`, `lsmm()`, `tsps()`, and `tsri()` (see `?OneSampleMR-methods`). The fitted objects now also contain the `call` and `formula`.
+
+* The `summary()` methods for these objects now report the call, a coefficient table formatted with `printCoefmat()` with Wald z statistics and p-values, and, for overidentified GMM fits of `msmm()` and `lsmm()`, the Hansen J-test of the overidentifying restrictions. The summary objects have new `call`, `coefficients`, and (for `msmm()` and `lsmm()`) `jtest` elements.
+
+* The parameters of `msmm()` with `estmethod = "gmm"` or `"gmmalt"` are now labelled (`E[Y(0)]` or `log E[Y(0)]`, then the exposures and covariates) instead of `Theta[1]`, `Theta[2]`, ..., and `msmm()` gives a clear error message if `t0` has the wrong length. For the `"tsls"` and `"tslsalt"` methods `crrci` is now a labelled matrix, as for the GMM methods.
+
+* `tsps()` and `tsri()` are roughly twice as fast. The first stage regression is now fitted once with `.lm.fit()`, the second stage starting values are obtained with `glm.fit()` or `.lm.fit()` on the model matrices instead of by resolving formulas, and the GMM moment functions work directly on the model matrices instead of extracting columns from a data frame on every evaluation. As a result a variable named `y` can now be used in their formulas. The estimates are unchanged.
+
+* `lsmm()` is faster, because its first GMM step no longer computes an unused HAC variance matrix, and its starting values are obtained with `.lm.fit()` and `glm.fit()` on the model matrices.
+
+* The Newton-Raphson step used to obtain the starting values for the `logmult` link of `tsps()` and `tsri()` now uses a Cholesky factorization of the Hessian.
+
+* Use `wooldridge::mroz` instead of downloading *mroz.dta* from `fmwww.bc.edu` in F-statistic vignette and tests
+
 # OneSampleMR v0.1.9
 
 * New function `lsmm()` fits the double logistic structural mean model (LSMM) of Vansteelandt and Goetghebeur (2003), which estimates a causal odds ratio, by two-step GMM with multiple instruments as described by Clarke et al. (2015). It has `print()` and `summary()` methods, the summary includes the Hansen J-test of the overidentifying restrictions, and covariates are handled as in `msmm()`. It is the same estimator as the `ivlsmm` command in the Stata package ivonesamplemr, and its estimates agree with `ivlsmm`.

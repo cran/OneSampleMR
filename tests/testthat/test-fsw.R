@@ -127,16 +127,14 @@ test_that("Check approx. equivalence with lfe package", {
 
 
 # Stata ivreg2 example
-if (!testthat:::on_cran()) {
-  url <- "http://fmwww.bc.edu/ec-p/data/wooldridge/mroz.dta"
-  dat <- haven::read_dta(url)
+if (requireNamespace("wooldridge", quietly = TRUE)) {
+  dat <- wooldridge::mroz
 }
 
 test_that("Compare with Stata ivreg2 output", {
   skip_on_cran()
-  skip_if_not_installed("haven")
+  skip_if_not_installed("wooldridge")
   skip_if_not_installed("lfe")
-  library(haven)
   library(ivreg)
   library(lfe)
   mod <- ivreg(lwage ~ educ + exper | age + kidslt6 + kidsge6, data = dat)
@@ -1158,9 +1156,8 @@ test_that("Test fsw() when exposure is binary but numeric", {
 
 test_that("AER::ivreg fsw matches Stata ivreg2 output", {
   skip_on_cran()
-  skip_if_not_installed("haven")
+  skip_if_not_installed("wooldridge")
   skip_if_not_installed("AER")
-  library(haven)
   library(AER)
   mod <- AER::ivreg(lwage ~ educ + exper | age + kidslt6 + kidsge6, data = dat)
   condf <- fsw(mod)
@@ -1172,9 +1169,8 @@ test_that("AER::ivreg fsw matches Stata ivreg2 output", {
 
 test_that("estimatr::iv_robust fsw matches Stata ivreg2 output", {
   skip_on_cran()
-  skip_if_not_installed("haven")
+  skip_if_not_installed("wooldridge")
   skip_if_not_installed("estimatr")
-  library(haven)
   library(estimatr)
   mod <- estimatr::iv_robust(
     lwage ~ educ + exper | age + kidslt6 + kidsge6,
@@ -1190,9 +1186,8 @@ test_that("estimatr::iv_robust fsw matches Stata ivreg2 output", {
 
 test_that("fixest::feols fsw matches Stata ivreg2 output", {
   skip_on_cran()
-  skip_if_not_installed("haven")
+  skip_if_not_installed("wooldridge")
   skip_if_not_installed("fixest")
-  library(haven)
   library(fixest)
   mod <- fixest::feols(
     lwage ~ 1 | educ + exper ~ age + kidslt6 + kidsge6,
@@ -1213,4 +1208,25 @@ test_that("fixest::feols fsw errors for a factor exposure", {
     data = simulated_data
   )
   expect_error(fsw(mod), "is a factor")
+})
+
+test_that("p-values use L - K + 1 numerator degrees of freedom", {
+  # 2 exposures and 4 instruments, so that L - K + 1 = 3 differs from K = 2,
+  # and weak instruments so that the p-values are not close to 0
+  set.seed(20261123)
+  n <- 500
+  z <- matrix(rnorm(n * 4), n)
+  u <- rnorm(n)
+  x1 <- 0.08 * z[, 1] + 0.05 * z[, 2] + u + rnorm(n)
+  x2 <- 0.05 * z[, 3] + 0.08 * z[, 4] - u + rnorm(n)
+  y <- x1 + x2 + u + rnorm(n)
+  dat <- data.frame(y, x1, x2, z1 = z[, 1], z2 = z[, 2], z3 = z[, 3], z4 = z[, 4])
+  res <- fsw(ivreg(y ~ x1 + x2 | z1 + z2 + z3 + z4, data = dat))$fswres
+  expect_equal(unname(res[, "d.f."]), c(3, 3))
+  expect_equal(
+    unname(res[, "Pr(>F)"]),
+    stats::pf(res[, "F value"], 3, res[, "Residual d.f."], lower.tail = FALSE),
+    ignore_attr = TRUE
+  )
+  expect_true(all(res[, "Pr(>F)"] > 0.001))
 })
