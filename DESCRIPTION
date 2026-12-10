@@ -1,7 +1,7 @@
 Package: OneSampleMR
 Title: One Sample Mendelian Randomization and Instrumental Variable
         Analyses
-Version: 0.2.0
+Version: 0.2.1
 Authors@R: c(
     person("Tom", "Palmer", , "remlapmot@hotmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0003-4655-4511")),
@@ -36,11 +36,11 @@ Suggests: AER, estimatr, fixest, haven, knitr, lfe, rmarkdown, testthat
         (>= 3.0.0), wooldridge
 VignetteBuilder: knitr
 Config/roxygen2/markdown: TRUE
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Config/testthat/edition: 3
 Encoding: UTF-8
 NeedsCompilation: no
-Packaged: 2026-11-24 12:05:16 UTC; tom
+Packaged: 2026-12-10 11:58:48 UTC; eptmp
 Author: Tom Palmer [aut, cre] (ORCID: <https://orcid.org/0000-0003-4655-4511>),
   Wes Spiller [aut] (ORCID: <https://orcid.org/0000-0002-8169-5531>),
   Eleanor Sanderson [aut] (ORCID:
@@ -48,4 +48,4 @@ Author: Tom Palmer [aut, cre] (ORCID: <https://orcid.org/0000-0003-4655-4511>),
   Nicolai Vitt [aut] (ORCID: <https://orcid.org/0000-0002-5988-9372>)
 Maintainer: Tom Palmer <remlapmot@hotmail.com>
 Repository: CRAN
-Date/Publication: 2026-11-24 12:40:02 UTC
+Date/Publication: 2026-12-10 14:30:09 UTC
